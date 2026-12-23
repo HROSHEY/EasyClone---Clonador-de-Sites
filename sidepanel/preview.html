@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Prévia</title>
+  <style>html,body{margin:0;background:#fff;font:13px system-ui;color:#555}body{display:grid;place-items:center;height:100vh}</style>
+</head>
+<body>
+  carregando…
+  <script>
+    // Página "sandbox" (manifest.json): pode rodar o JS inline dos modelos, que o CSP da extensão bloquearia.
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data.html !== 'string') return;
+      document.open();
+      document.write(e.data.html);
+      document.close();
+    });
+    parent.postMessage({ previewReady: location.hash.slice(1) }, '*');
+  </script>
+</body>
+</html>

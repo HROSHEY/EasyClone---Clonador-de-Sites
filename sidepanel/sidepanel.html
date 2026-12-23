@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyClone</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img class="logo-img" src="../icons/icon48.png" alt="" width="26" height="26" /><span>EasyClone</span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="prompt" role="tab">Prompt</button>
+      <button class="tab" data-tab="clone" role="tab">Baixar site</button>
+      <button class="tab" data-tab="config" role="tab">Config</button>
+    </nav>
+  </header>
+
+  <!-- ───────── PROMPT ───────── -->
+  <main id="tab-prompt" class="panel active">
+    <!-- captura em um clique: lê o perfil/site da aba aberta e manda tudo para o ViceStudio -->
+    <section id="lead-card" class="card lead hidden">
+      <div class="lead-who">
+        <div id="lead-title" class="strong">Nenhuma página aberta</div>
+        <div id="lead-url" class="muted ellipsis">Abra o perfil do lead (Instagram ou site) e volte aqui.</div>
+      </div>
+      <button id="btn-lead" class="primary" disabled>Capturar lead e enviar ao ViceStudio</button>
+      <div id="lead-steps" class="steps" aria-live="polite"></div>
+      <a id="lead-open" class="primary-link hidden" target="_blank" href="#">Montar o site no ViceStudio ↗</a>
+    </section>
+
+    <p class="hint">Cole o link de um Instagram e/ou site. A extensão lê o perfil, entende o que o negócio vende e monta o prompt para a sua IA de código.</p>
+
+    <label>Links (um por linha) — Instagram, @usuario ou site
+      <textarea id="src-url" rows="3" placeholder="https://instagram.com/perfil&#10;https://site-do-cliente.com.br"></textarea>
+    </label>
+    <button id="btn-use-tab" class="link-btn" type="button">Usar a aba atual</button>
+
+    <div class="grid2">
+      <label>Tipo
+        <select id="opt-type">
+          <option>Landing page</option>
+          <option>Site institucional multipágina</option>
+          <option>Catálogo / cardápio digital</option>
+          <option>Portfólio</option>
+          <option>Página de captura de leads</option>
+        </select>
+      </label>
+      <label>Stack
+        <select id="opt-stack">
+          <option>HTML + CSS + JS puros (sem build)</option>
+          <option>Next.js + Tailwind</option>
+          <option>Astro + Tailwind</option>
+          <option>Vite + React + Tailwind</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid2">
+      <label>Ação principal (CTA)
+        <input id="opt-cta" type="text" placeholder="Ex.: chamar no WhatsApp" />
+      </label>
+      <label>Idioma do site
+        <input id="opt-lang" type="text" value="Português (Brasil)" />
+      </label>
+    </div>
+
+    <label>Direção visual / referências (opcional)
+      <input id="opt-style" type="text" placeholder="Ex.: escuro, premium, animações suaves de scroll" />
+    </label>
+
+    <div hidden><label>Modelo de site (opcional)
+      <select id="opt-template"><option value="">Nenhum: a IA decide a estrutura</option></select>
+    </label></div>
+
+    <label>Contexto extra (opcional)
+      <textarea id="opt-extra" rows="3" placeholder="O que o Instagram não mostra: preços, cidade, diferenciais, público…"></textarea>
+    </label>
+
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="opt-captions" checked /> Ler legendas dos posts (até 20)</label>
+      <label class="check"><input type="checkbox" id="opt-vision" checked /> Analisar imagens (visão do modelo)</label>
+    </div>
+
+    <div class="actions">
+      <button id="btn-generate" class="primary">Gerar prompt com IA</button>
+      <button id="btn-direct" class="secondary" title="Não usa API: monta um prompt com os dados para colar direto na sua IA de código">Sem API</button>
+      <button id="btn-cancel" class="secondary hidden">Cancelar</button>
+    </div>
+
+    <div id="vs-badge" class="muted small-note hidden"></div>
+    <div id="log-prompt" class="log" aria-live="polite"></div>
+
+    <!-- fluxo com o ViceStudio: identidade → enriquecimento → prompt -->
+    <section id="vs-flow" class="hidden">
+      <div class="card">
+        <div class="row-between"><strong>1. Identidade do negócio</strong><a id="vs-open" class="link-btn" target="_blank" href="#">Abrir no ViceStudio ↗</a></div>
+        <p class="hint">Confira antes de buscar: o Google Maps e os anúncios usam estes campos.</p>
+        <div class="grid2" id="vs-identity"></div>
+        <button id="btn-vs-save-id" class="small">Salvar identidade</button>
+      </div>
+      <div class="card">
+        <strong>2. Enriquecer (Apify)</strong>
+        <p class="hint">Cada fonte cobra créditos da sua Apify. Resultados ficam em cache por 7 dias.</p>
+        <div id="vs-sources"></div>
+        <div class="actions">
+          <button id="btn-vs-enrich" class="secondary">Buscar selecionadas</button>
+          <button id="btn-vs-skip" class="link-btn" type="button">Pular</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-vs-generate" class="primary">3. Gerar prompt</button>
+      </div>
+    </section>
+
+    <section id="result" class="result hidden">
+      <details id="analysis-box" open>
+        <summary>Análise do negócio</summary>
+        <pre id="analysis-out" class="wrap"></pre>
+      </details>
+      <div class="result-head">
+        <strong>Prompt para a sua IA de código</strong>
+        <span>
+          <button id="btn-copy" class="small">Copiar</button>
+          <button id="btn-save-md" class="small">Baixar .md</button>
+        </span>
+      </div>
+      <textarea id="prompt-out" rows="18" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <!-- ───────── CLONE ───────── -->
+  <main id="tab-clone" class="panel">
+    <p class="hint">Baixa a aba atual como um site local: HTML, CSS, JS, fontes, imagens e um relatório de animações. Abra o site que quer copiar nesta aba e clique em baixar.</p>
+
+    <div class="card" id="target-card">
+      <div class="muted">Aba alvo</div>
+      <div id="target-title" class="strong">—</div>
+      <div id="target-url" class="muted ellipsis">—</div>
+      <button id="btn-refresh-tab" class="link-btn" type="button">Atualizar</button>
+    </div>
+
+    <div class="card" id="client-card">
+      <div class="muted">Dados do cliente (vêm da aba Prompt)</div>
+      <div id="client-title" class="strong">Nenhum. Rode a aba Prompt antes para incluir.</div>
+      <label class="check"><input type="checkbox" id="clone-client" disabled /> Incluir no zip: CLIENTE.md, fotos e prompt de adaptação</label>
+      <button id="btn-clear-client" class="link-btn hidden" type="button">Limpar dados do cliente</button>
+    </div>
+
+    <label>Modo
+      <select id="clone-mode">
+        <option value="faithful">Fiel — HTML original + JavaScript (animações continuam funcionando)</option>
+        <option value="snapshot">Snapshot — DOM já renderizado, sem JS (bom para sites React/SPA)</option>
+      </select>
+    </label>
+
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="clone-scroll" checked /> Rolar a página antes (carrega imagens lazy e animações)</label>
+      <label class="check"><input type="checkbox" id="clone-trackers" checked /> Remover rastreadores (GA, Pixel, Hotjar…)</label>
+      <label class="check"><input type="checkbox" id="clone-media" /> Baixar vídeos e áudios (pode ficar pesado)</label>
+      <label class="check"><input type="checkbox" id="clone-crawl" /> Incluir páginas internas
+        <input type="number" id="clone-max" value="10" min="2" max="60" class="num" /> páginas
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="btn-clone" class="primary">Baixar site (.zip)</button>
+    </div>
+
+    <div class="bar hidden" id="clone-bar"><div id="clone-bar-fill"></div></div>
+    <div id="log-clone" class="log" aria-live="polite"></div>
+
+    <section id="clone-result" class="result hidden">
+      <div id="clone-summary" class="card"></div>
+      <div class="result-head">
+        <strong>Prompt para recriar na sua IA de código</strong>
+        <button id="btn-copy-clone" class="small">Copiar</button>
+      </div>
+      <textarea id="clone-prompt" rows="12" spellcheck="false"></textarea>
+      <div class="actions vs-only hidden">
+        <button id="btn-clone-save" class="secondary">Salvar no ViceStudio</button>
+        <button id="btn-clone-template" class="secondary">Salvar como modelo</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────── MODELOS ───────── -->
+  <main id="tab-models" class="panel" hidden><div id="models-list"></div><button id="btn-sync-models" hidden></button><div id="sync-status"></div></main>
+
+  <!-- ───────── CONFIG ───────── -->
+  <main id="tab-config" class="panel">
+    <div class="card hidden">
+      <strong>ViceStudio</strong>
+      <p class="hint">Conectado, o enriquecimento (Apify) e o prompt rodam no ViceStudio com as chaves de lá, e tudo fica salvo em Sites.</p>
+      <label>Endereço
+        <input id="vs-url" type="text" placeholder="https://vicestudio.pages.dev" />
+      </label>
+      <div class="actions">
+        <button id="btn-vs-connect" class="primary">Conectar</button>
+        <button id="btn-vs-disconnect" class="secondary hidden">Desconectar</button>
+      </div>
+      <div id="vs-status" class="muted"></div>
+    </div>
+    <p class="hint">Escolha o provedor, cole sua chave de API e selecione o modelo.</p>
+    <label>Provedor
+      <select id="cfg-provider"></select>
+    </label>
+    <label><span id="cfg-key-label">Chave da API</span>
+      <input id="cfg-key" type="password" placeholder="sk-ant-…" autocomplete="off" />
+    </label>
+    <label>Modelo
+      <input id="cfg-model" list="models" type="text" />
+      <datalist id="models"></datalist>
+    </label>
+    <div class="actions">
+      <button id="btn-save-cfg" class="primary">Salvar</button>
+      <span id="cfg-status" class="muted"></span>
+    </div>
+    <div class="hint">
+      <strong>Como funciona</strong><br />
+      Cada provedor guarda a própria chave e o próprio modelo. As chaves ficam salvas só neste navegador e são enviadas apenas ao provedor que você escolher.
+      <ul>
+        <li><b>Google (Gemini):</b> chave gratuita em aistudio.google.com/apikey. Modelos atuais em ai.google.dev.</li>
+        <li><b>Anthropic (Claude):</b> chave em console.anthropic.com.</li>
+        <li><b>OpenAI:</b> chave em platform.openai.com/api-keys.</li>
+        <li><b>OpenRouter:</b> uma única chave para vários modelos. Lista em openrouter.ai/models.</li>
+      </ul>
+      Sem chave? Use o botão <b>Sem API</b> na aba Prompt e cole o resultado na sua IA de código.
+    </div>
+    <div class="hint">
+      <strong>Instagram</strong><br />
+      Mantenha o Chrome logado na sua conta. A extensão abre o perfil em segundo plano, lê o que aparece na tela e fecha a aba sozinha.
+    </div>
+  </main>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
